@@ -1,0 +1,40 @@
+# DESARROLLO — gocuentas
+
+> Se carga solo en cada chat (lo importa `CLAUDE.md`). Corto: solo lo vigente. Historial en `CHANGELOG.md`.
+
+## 1. Ficha rápida
+| Campo | Valor |
+|---|---|
+| App | gocuentas |
+| Repo | luchorcompartidos/gocuentas |
+| URL publicada | https://luchorcompartidos.github.io/gocuentas/ |
+| Tipo | Web HTML (PWA instalable) + núcleo JS integrable |
+| Estado | Prototipo |
+| Última versión (Release) | v0.0.1 — 2026-12-15 |
+| Se conecta con | ninguno (datos en el dispositivo; JSON para pasar datos) |
+| Dispositivos viejos (Android 5/6) | No aplica (sin APK) |
+| Guías del repo home que aplican | ESTANDAR-VERSIONES.md; GUIA-TECNICA.md: «Entorno de Claude para probar», «Web instalable (PWA)», «Fechas "hoy" en JavaScript» |
+
+## 2. Etapa actual
+**Etapa 0.1 — Primera versión completa**
+- Objetivo: validador de alta de cuentas de Google, inventario, grupos con subgrupos, árbol por recuperación y por grupos, importar/exportar.
+- En curso: probarla en el celular.
+
+## 3. Pendientes (en orden: el primero es la próxima tarea)
+1. Probar en el celular (Moto g84) y en la PC: alta con validador, grupos, árboles, exportar e importar JSON; instalarla como app — listo cuando: el usuario confirma que todo anda o pasa la lista de problemas.
+2. Sumar gocuentas a la caja de apps (mapa-apps.md y Mi Panel del repo home).
+3. Integración con Multi G-DRIVE (cuando exista): leer el JSON de gocuentas o abrir la app con `?embed=1`.
+- Ideas sin decidir: sincronizar entre dispositivos (Firebase notas-pro-2026, como Listas); completar «espacio usado» desde Drive.
+
+## 4. Decisiones vigentes
+- 2026-12-15 No genera cuentas de Google automáticamente: Google lo prohíbe y pide CAPTCHA y teléfono. La app valida los datos y el alta se hace a mano en Google («Abrir alta de Google»).
+- 2026-12-15 App propia con núcleo separado (`nucleo/gocuentas-core.js`, sin dependencias) y formato JSON común (`nucleo/FORMATO.md`) para integrarla a otras apps.
+- 2026-12-15 No guarda contraseñas: el medidor trabaja en memoria; al importar se descartan campos de contraseña.
+- 2026-12-15 Datos solo en el dispositivo (localStorage), sin backend por ahora.
+
+## 5. Datos técnicos de esta app
+- Archivos principales: `index.html` (pantallas y estilos, bloque Versión), `app.js` (interfaz), `nucleo/gocuentas-core.js` (lógica), `sw.js`, `manifest.webmanifest`, `iconos/`.
+- Configuración / servicios: clave de localStorage `gocuentas_datos`.
+- Cómo se publica: push a main → GitHub Pages (rama main, raíz).
+- Cómo se prueba: `node pruebas/nucleo.test.js` (núcleo); interfaz con Playwright (ver GUIA-TECNICA «Entorno de Claude para probar»).
+- Releases: según `ESTANDAR-VERSIONES.md` del repo home (`[major]` / `[minor]` / `[patch]` / `[skip release]` en el commit).
