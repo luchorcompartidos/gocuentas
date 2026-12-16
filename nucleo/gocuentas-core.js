@@ -129,7 +129,39 @@
     if (/^[0-9.]+$/.test(t)) add("error", "Tiene que incluir al menos una letra.");
     if (/google|gmail/.test(t)) add("aviso", "Google suele rechazar usuarios que contienen «google» o «gmail».");
     if (t.includes(".")) add("aviso", "Gmail ignora los puntos: «" + t + "» y «" + t.replace(/\./g, "") + "» son la misma cuenta.");
-    if (!out.some((x) => x.nivel === "error")) add("ok", "El formato es válido. Si está libre lo confirma Google al crearla.");
+    if (!out.some((x) => x.nivel === "error")) add("ok", "El formato es válido. Falta confirmar en Google que esté libre.");
+    return out;
+  }
+
+  /**
+   * Propone variantes del usuario con formato válido de Gmail, que no estén en el inventario
+   * ni en la lista de ocupados (los que Google ya dijo que están tomados).
+   * No confirma disponibilidad: solo da opciones para probar en Google.
+   */
+  function sugerirUsuarios(base, datos, ocupados, cantidad) {
+    const n = cantidad || 4;
+    let b = texto(base).toLowerCase().split("@")[0]
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ñ/g, "n")
+      .replace(/[^a-z0-9.]+/g, ".").replace(/\.{2,}/g, ".").replace(/^\.+|\.+$/g, "");
+    if (!b || !/[a-z]/.test(b)) return [];
+    if (b.length > 24) b = b.slice(0, 24).replace(/\.+$/, "");
+    const anio = new Date().getFullYear();
+    const yy = String(anio).slice(2);
+    const cands = [b, b + anio, b + "." + anio, b + yy, b + ".ok", b + ".app", b + "." + yy];
+    for (let i = 1; i <= 9; i++) cands.push(b + "0" + i);
+    const tomados = new Set([].concat(
+      ((datos && datos.cuentas) || []).map((c) => normalizarEmail(c.email)),
+      (ocupados || []).map((e) => normalizarEmail(e))));
+    const vistos = new Set();
+    const out = [];
+    for (const c of cands) {
+      const norm = normalizarEmail(c);
+      if (vistos.has(norm) || tomados.has(norm)) continue;
+      vistos.add(norm);
+      if (validarUsuario(c).some((x) => x.nivel === "error")) continue;
+      out.push(c);
+      if (out.length >= n) break;
+    }
     return out;
   }
 
@@ -353,7 +385,7 @@
     FORMATO, VERSION_FORMATO, ESTADOS,
     hoyLocal, normalizarEmail, completarEmail, esEmail,
     datosVacios, nuevaCuenta, nuevoGrupo, normalizarDatos,
-    validarUsuario, validarContrasena, validarCuenta, cadenaRecuperacion, auditar,
+    validarUsuario, sugerirUsuarios, validarContrasena, validarCuenta, cadenaRecuperacion, auditar,
     arbolRecuperacion, arbolGrupos, creaCicloGrupo,
     exportarJSON, importarJSON, exportarCSV, crearAlmacen,
   };

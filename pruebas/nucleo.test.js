@@ -126,4 +126,15 @@ t("almacén", () => {
   assert.strictEqual(a.cargar().cuentas.length, 4);
 });
 
+t("sugerir usuarios", () => {
+  const d = { cuentas: [{ email: "lucho.prueba@gmail.com" }] };
+  const r = G.sugerirUsuarios("Lucho Prueba", d, ["luchoprueba" + new Date().getFullYear() + "@gmail.com"]);
+  assert.ok(r.length === 4, JSON.stringify(r));
+  r.forEach((u) => assert.ok(!hayError(G.validarUsuario(u)), u));
+  assert.ok(!r.some((u) => G.normalizarEmail(u) === "luchoprueba@gmail.com"), "no repite el del inventario");
+  assert.ok(!r.some((u) => G.normalizarEmail(u) === G.normalizarEmail("luchoprueba" + new Date().getFullYear())), "no repite ocupados");
+  assert.deepStrictEqual(G.sugerirUsuarios("1234", d), []);
+  assert.ok(G.sugerirUsuarios("muñeca", d).every((u) => u.startsWith("muneca")));
+});
+
 console.log(`\n${ok} pruebas OK`);

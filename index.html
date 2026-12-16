@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v0.0.1">
+<meta name="app-version" content="v0.0.2">
 <meta name="theme-color" content="#4f46e5">
 <meta name="description" content="Validador para crear cuentas de Google y organizador por grupos y árbol de recuperación.">
 <title>gocuentas</title>
@@ -75,6 +75,9 @@
   .segm button.on{background:var(--pri);color:#fff}
   .medidor{height:6px;border-radius:9px;background:var(--borde);overflow:hidden;margin-top:6px}
   .medidor i{display:block;height:100%;width:0;transition:width .2s}
+  .paso{font-size:13px;font-weight:700;color:var(--pri);margin:0 0 6px}
+  .disp{font-size:13px;margin:8px 0 0;font-weight:600}.disp.ok{color:var(--ok)}.disp.err{color:var(--err)}
+  .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sug button{border:1px solid var(--borde);background:var(--panel);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
   .alta{border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--fondo)}
   .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.on{opacity:1}
@@ -169,18 +172,30 @@
       <input id="cEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="usuario o usuario@gmail.com">
       <ul class="val" id="valEmail"></ul>
     </div>
+    <div class="alta" id="pasoUsuario">
+      <p class="paso">Paso 1 · ¿Está libre en Google?</p>
+      <p class="nota" style="margin:0 0 8px">Google no deja que otras apps lo consulten, así que lo confirmás vos: copiá el usuario, abrí el alta de Google, pegalo cuando te pida «elegir una dirección de Gmail» (o «Crear tu propia dirección») y volvé a marcar qué te dijo.</p>
+      <div class="barra" style="margin:0">
+        <button class="btn" type="button" id="copiarUsuario">Copiar usuario</button>
+        <a class="btn" id="abrirGoogle" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Abrir alta de Google ↗</a>
+      </div>
+      <div class="barra" style="margin:8px 0 0">
+        <button class="btn pri" type="button" id="dispLibre">Está libre ✓</button>
+        <button class="btn" type="button" id="dispOcupado">Está ocupado</button>
+      </div>
+      <p class="disp" id="dispEstado"></p>
+      <div id="sugBloque" style="display:none"><p class="nota" style="margin:8px 0 0">Otras opciones con formato válido para probar en Google:</p><div class="sug" id="sugerencias"></div></div>
+    </div>
+    <div id="restoCuenta">
     <div class="alta" id="bloqueAlta">
+      <p class="paso">Paso 2 · Contraseña y datos</p>
       <div class="campo">
         <label for="cClave">Contraseña que vas a usar (no se guarda)</label>
         <input id="cClave" type="password" autocomplete="new-password" placeholder="Solo para medir su fortaleza">
         <div class="medidor"><i id="medidor"></i></div>
         <ul class="val" id="valClave"></ul>
       </div>
-      <div class="barra" style="margin:0">
-        <button class="btn" type="button" id="copiarUsuario">Copiar usuario</button>
-        <a class="btn" id="abrirGoogle" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Abrir alta de Google ↗</a>
-      </div>
-      <p class="nota" style="margin-bottom:0">La cuenta queda «Pendiente» hasta que la crees en Google y la marques como activa.</p>
+      <p class="nota" style="margin-bottom:0">La cuenta queda «Pendiente» hasta que termines el alta en Google y la marques como activa.</p>
     </div>
     <div class="fila">
       <div class="campo"><label for="cNombre">Nombre o uso</label><input id="cNombre" placeholder="Ej.: Pruebas de apps"></div>
@@ -208,6 +223,7 @@
     </div>
     <div class="campo"><label for="cNotas">Notas</label><textarea id="cNotas" placeholder="Sin contraseñas ni códigos"></textarea></div>
     <ul class="val" id="valOtros"></ul>
+    </div>
   </form>
   <div class="acciones">
     <button class="btn peligro izq" type="button" id="cBorrar">Borrar</button>

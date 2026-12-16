@@ -1,3 +1,4 @@
 # CHANGELOG — gocuentas
 
+- v0.0.2 — 2026-12-15 — Alta en pasos: primero el usuario (formato, duplicados y confirmación «libre/ocupado» en Google, con sugerencias si está ocupado); recién después contraseña y datos.
 - v0.0.1 — 2026-12-15 — Primera versión: validador de alta (usuario de Gmail, contraseña en memoria, recuperación, duplicados y ciclos), inventario con filtros, grupos con subgrupos, árbol por recuperación y por grupos, exportar JSON/CSV, importar JSON (combinar o reemplazar), PWA instalable, núcleo integrable.

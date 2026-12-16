@@ -11,6 +11,7 @@
 | Función | Qué hace |
 |---|---|
 | `validarUsuario(texto)` | Reglas de usuario de Gmail (6–30 caracteres, letras, números y puntos…). No confirma si está libre. |
+| `sugerirUsuarios(base, datos, ocupados, n)` | Hasta `n` (4) variantes del usuario con formato válido que no estén en el inventario ni en `ocupados`. No confirma si están libres. |
 | `validarContrasena(clave, usuario)` | Fortaleza (0–4) y avisos. No devuelve ni guarda la clave. |
 | `validarCuenta(cuenta, datos, {alta})` | Errores y avisos de una cuenta contra el inventario (duplicados, recuperación, ciclos, 2 pasos). |
 | `auditar(datos)` | Errores y avisos de todas las cuentas. |

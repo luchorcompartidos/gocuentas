@@ -167,11 +167,16 @@
 
   // ---------- diálogo cuenta ----------
   let editando = null, tipo = "alta";
+  // Disponibilidad en Google: la confirma el usuario (Google no ofrece forma de consultarla).
+  let usuarioLibre = "";            // email normalizado que el usuario marcó como libre
+  const ocupados = new Set();       // emails normalizados que Google dijo que están tomados (en esta sesión)
+  const esAltaNueva = () => tipo === "alta" && !editando;
   const lv = (ul, items) => { ul.innerHTML = items.map((x) => `<li class="${x.nivel}">${esc(x.mensaje)}</li>`).join(""); };
   function setTipo(t) {
     tipo = t;
     document.querySelectorAll("#tipoAlta button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
     $("bloqueAlta").style.display = t === "alta" ? "" : "none";
+    $("pasoUsuario").style.display = t === "alta" && !editando ? "" : "none";
     if (!editando) $("cEstado").value = t === "alta" ? "pendiente" : "activa";
     validarForm();
   }
@@ -197,13 +202,19 @@
   }
   function validarForm() {
     const c = leerForm();
-    const v = G.validarCuenta(c, datos, { alta: tipo === "alta" && !editando });
+    const v = G.validarCuenta(c, datos, { alta: esAltaNueva() });
+    const norm = c.email ? G.normalizarEmail(c.email) : "";
+    if (esAltaNueva() && norm) {
+      if (ocupados.has(norm)) v.push({ nivel: "error", campo: "email", mensaje: "Google te dijo que este usuario está ocupado. Probá otro." });
+      else if (usuarioLibre !== norm) v.push({ nivel: "error", campo: "disponibilidad", mensaje: "Falta confirmar en Google que el usuario está libre (paso 1)." });
+    }
     const deEmail = v.filter((x) => x.campo === "email");
     if (tipo === "alta" && !editando && $("cEmail").value.trim()) {
       const okU = G.validarUsuario(c.email).find((x) => x.nivel === "ok");
       if (okU && !deEmail.some((x) => x.nivel === "error")) deEmail.push(okU);
     }
     lv($("valEmail"), $("cEmail").value.trim() ? deEmail : []);
+    actualizarPaso1(c, deEmail);
     lv($("valRec"), v.filter((x) => x.campo === "recuperacion"));
     lv($("valOtros"), v.filter((x) => x.campo === "telefono" || x.campo === "dosPasos"));
     if (tipo === "alta" && !editando) {
@@ -215,6 +226,49 @@
     }
     return v;
   }
+  function actualizarPaso1(c, deEmail) {
+    if (!esAltaNueva()) { $("restoCuenta").style.display = ""; $("cGuardar").style.display = ""; return; }
+    const norm = c.email ? G.normalizarEmail(c.email) : "";
+    const formatoOk = !!norm && !deEmail.some((x) => x.nivel === "error");
+    const libre = !!norm && usuarioLibre === norm;
+    $("dispLibre").disabled = !formatoOk || libre;
+    $("dispOcupado").disabled = !norm || ocupados.has(norm);
+    $("copiarUsuario").disabled = !formatoOk;
+    $("restoCuenta").style.display = libre ? "" : "none";
+    $("cGuardar").style.display = libre ? "" : "none";
+    const est = $("dispEstado");
+    if (libre) { est.className = "disp ok"; est.textContent = "✓ Libre en Google: completá el resto de los datos."; }
+    else if (norm && ocupados.has(norm)) { est.className = "disp err"; est.textContent = "✕ Ocupado en Google. Escribí otro usuario o elegí una opción."; }
+    else if (!norm) { est.className = "disp"; est.textContent = "Escribí el usuario para empezar."; }
+    else if (!formatoOk) { est.className = "disp err"; est.textContent = "Corregí el usuario antes de probarlo en Google."; }
+    else { est.className = "disp"; est.textContent = "Pendiente: probalo en Google y marcá qué te dijo."; }
+    const mostrarSug = !!norm && ocupados.has(norm);
+    $("sugBloque").style.display = mostrarSug ? "" : "none";
+    if (mostrarSug) {
+      const sug = G.sugerirUsuarios(c.email, datos, [...ocupados]);
+      $("sugerencias").innerHTML = sug.length ? sug.map((u) => `<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join("") : `<span class="nota">No encontré variantes; probá con otro nombre.</span>`;
+    }
+  }
+  $("dispLibre").addEventListener("click", () => {
+    const c = leerForm(); if (!c.email) return;
+    const norm = G.normalizarEmail(c.email);
+    ocupados.delete(norm); usuarioLibre = norm;
+    validarForm();
+    setTimeout(() => $("cClave").focus(), 50);
+  });
+  $("dispOcupado").addEventListener("click", () => {
+    const c = leerForm(); if (!c.email) return;
+    const norm = G.normalizarEmail(c.email);
+    ocupados.add(norm); if (usuarioLibre === norm) usuarioLibre = "";
+    validarForm();
+  });
+  $("sugerencias").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-u]"); if (!b) return;
+    $("cEmail").value = b.dataset.u;
+    validarForm();
+    $("cEmail").focus();
+  });
+
   ["cEmail", "cRec", "cTel", "cDos", "cEstado", "cClave"].forEach((id) => $(id).addEventListener("input", validarForm));
 
   function abrirCuenta(id) {
@@ -237,6 +291,7 @@
     $("cEtiq").value = (c.etiquetas || []).join(", ");
     $("cNotas").value = c.notas;
     $("cClave").value = "";
+    usuarioLibre = "";
     setTipo(editando ? "existe" : "alta");
     $("dCuenta").showModal();
     if (!editando) setTimeout(() => $("cEmail").focus(), 50);
