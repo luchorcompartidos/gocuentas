@@ -47,10 +47,11 @@
         return lista("month", cfg.mes, new RegExp("^" + MES[cfg.mes - 1], "i")).then(function (a) { return lista("gender", "-", GEN[cfg.genero]).then(function (b) { if (a && b) { sig(); return sale("[name=day]"); } msj("elegí mes o género a mano y tocá Siguiente.", 1); }); });
       }
       if (q("[name=Username]") || q("[type=radio]")) {
-        if (!cfg.usuario) { msj("listo: elegí tu Gmail.", 1); return; }
         D.querySelectorAll("[type=radio]").forEach(function (x) { if (/propia|your own/i.test(x.closest("label,div").textContent) && !x.checked) { x.click(); } });
         return esperar(function () { return q("[name=Username]"); }, 5000).then(function (u) {
-          if (u) { poner(u, cfg.usuario); msj(cfg.usuario + " cargado: revisalo y tocá Siguiente.", 1); } else { msj("pegá el usuario a mano: " + cfg.usuario, 1); }
+          if (!u) { msj("elegí «Crear tu propia dirección» a mano" + (cfg.usuario ? " y pegá " + cfg.usuario : "") + ".", 1); }
+          else if (cfg.usuario) { poner(u, cfg.usuario); msj(cfg.usuario + " cargado: revisalo y tocá Siguiente.", 1); }
+          else { u.focus(); msj("escribí tu usuario y tocá Siguiente.", 1); }
         });
       }
       msj("no reconozco esta pantalla: seguí a mano.", 1);
