@@ -148,7 +148,15 @@
     const anio = new Date().getFullYear();
     const yy = String(anio).slice(2);
     const cands = [b, b + anio, b + "." + anio, b + yy, b + ".ok", b + ".app", b + "." + yy];
+    // Variantes con las partes del nombre (juan.perez → perez.juan, j.perez, juan.p)
+    const partes = b.split(".").filter(Boolean);
+    if (partes.length >= 2) {
+      const pri = partes[0], ult = partes[partes.length - 1];
+      cands.push(ult + "." + pri, pri[0] + "." + ult, pri + "." + ult[0], ult + "." + pri + yy);
+    }
+    cands.push(b + ".ar", b + ".arg", b + ".web", b + ".mail", b + ".info");
     for (let i = 1; i <= 9; i++) cands.push(b + "0" + i);
+    for (let i = 10; i <= 99; i += 11) cands.push(b + i);
     const tomados = new Set([].concat(
       ((datos && datos.cuentas) || []).map((c) => normalizarEmail(c.email)),
       (ocupados || []).map((e) => normalizarEmail(e))));

@@ -10,7 +10,7 @@
 | URL publicada | https://luchorcompartidos.github.io/gocuentas/ |
 | Tipo | Web HTML (PWA instalable) + núcleo JS integrable |
 | Estado | Prototipo |
-| Última versión (Release) | v0.0.8 — 2026-12-17 |
+| Última versión (Release) | v0.0.9 — 2026-12-17 |
 | Se conecta con | ninguno (datos en el dispositivo; JSON para pasar datos) |
 | Dispositivos viejos (Android 5/6) | No aplica (sin APK) |
 | Guías del repo home que aplican | ESTANDAR-VERSIONES.md; GUIA-TECNICA.md: «Entorno de Claude para probar», «Web instalable (PWA)», «Fechas "hoy" en JavaScript» |
@@ -21,7 +21,7 @@
 - En curso: probarla en el celular y la PC (incluye el paso 1 de disponibilidad y el marcador «gocuentas alta»).
 
 ## 3. Pendientes (en orden: el primero es la próxima tarea)
-1. Probar en el celular (Moto g84) y en la PC: que la app abra con «+ Nueva cuenta» (y que «Pantalla de inicio» en Datos lo cambie); marcador «gocuentas alta» en el alta real de Google (reinstalarlo desde Datos; que ponga el usuario como Nombre, complete fecha y género, deje el usuario cargado en «Cómo acceder» y, al pasar a la contraseña, muestre el aviso «Revise el Nombre…»; si Google rechaza el usuario como Nombre, anotar qué dice); alta con validador (paso 1: usuario libre/ocupado y sugerencias; recién después contraseña y datos), grupos, árboles, exportar e importar JSON; instalarla como app — listo cuando: el usuario confirma que todo anda o pasa la lista de problemas.
+1. Probar en el celular (Moto g84) y en la PC: botón «💡 10 sugerencias» en «+ Nueva cuenta»; «Retomar alta de Google» (abrir el alta, cargar fecha y género, que Google rechace la dirección, volver con Atrás hasta gocuentas, tocar «Retomar alta de Google» y revisar con Siguiente si Google conservó fecha y género; si no, anotar en qué pantalla se perdió); que la app abra con «+ Nueva cuenta» (y que «Pantalla de inicio» en Datos lo cambie); marcador «gocuentas alta» en el alta real de Google (reinstalarlo desde Datos; que ponga el usuario como Nombre, complete fecha y género, deje el usuario cargado en «Cómo acceder» y, al pasar a la contraseña, muestre el aviso «Revise el Nombre…»; si Google rechaza el usuario como Nombre, anotar qué dice); alta con validador (paso 1: usuario libre/ocupado y sugerencias; recién después contraseña y datos), grupos, árboles, exportar e importar JSON; instalarla como app — listo cuando: el usuario confirma que todo anda o pasa la lista de problemas.
 2. Sumar gocuentas a la caja de apps (mapa-apps.md y Mi Panel del repo home).
 3. Integración con Multi G-DRIVE (cuando exista): leer el JSON de gocuentas o abrir la app con `?embed=1`.
 - Ideas sin decidir: sincronizar entre dispositivos (Firebase notas-pro-2026, como Listas); completar «espacio usado» desde Drive.
@@ -34,6 +34,8 @@
 - 2026-12-17 (v0.0.8) Nombre en el alta = el usuario que llega de gocuentas; si no llega, el nombre fijo de Datos. Si Google lo rechaza, el marcador se frena con su aviso habitual.
 - 2026-12-17 (v0.0.8) Aviso «Revise el Nombre indicado en el 1er paso…»: el marcador queda esperando (hasta 10 min) a que aparezca un campo de contraseña, o sea que Google aceptó la dirección y avanzó; ahí muestra el cartel en naranja y se cierra tocándolo. Si Google recargó la página y el marcador se apagó, tocarlo de nuevo en la pantalla de contraseña muestra el aviso.
 - 2026-12-17 (v0.0.8) Pantalla de inicio configurable en Datos («+ Nueva cuenta» abierta, de fábrica, o la lista de cuentas); clave `gocuentas_inicio`. Con `?embed=1` no abre el alta sola. En Android se ejecuta solo desde la barra de direcciones, no desde la lista de Favoritos.
+- 2026-12-17 (v0.0.9) Sugerencias: botón «💡 10 sugerencias» en el paso 1, habilitado con el formato válido; muestra 10 variantes de `sugerirUsuarios` (sin repetir el escrito, el inventario ni los ocupados) a partir del usuario escrito; al elegir una se marca y la lista no cambia; si se escribe otro usuario, se recalcula. Con «Está ocupado» se abren solas.
+- 2026-12-17 (v0.0.9) Retomar el alta sin marcador: desde gocuentas no se pueden completar campos de Google, así que «Abrir alta de Google» se abre en la misma pestaña (antes, pestaña nueva) y, al volver con Atrás, el alta queda «adelante» en el historial. Se guarda en sessionStorage (`gocuentas_alta_google`, 3 h) el usuario y los ocupados; al volver (bfcache o recarga `back_forward`) se recuperan y el botón pasa a «Retomar alta de Google», que copia el usuario y hace `history.forward()` (Google conserva fecha y género en su sesión del alta: no probado en el alta real). Si en 1,5 s no salió de la página, avisa y vuelve a «Abrir». «Empezar un alta nueva» lo descarta. `navigation.canGoForward` no sirve: no ve entradas de otro sitio.
 - 2026-12-15 App propia con núcleo separado (`nucleo/gocuentas-core.js`, sin dependencias) y formato JSON común (`nucleo/FORMATO.md`) para integrarla a otras apps.
 - 2026-12-15 No guarda contraseñas: el medidor trabaja en memoria; al importar se descartan campos de contraseña.
 - 2026-12-15 Datos solo en el dispositivo (localStorage), sin backend por ahora.
@@ -42,5 +44,5 @@
 - Archivos principales: `index.html` (pantallas y estilos, bloque Versión), `app.js` (interfaz), `nucleo/gocuentas-core.js` (lógica), `nucleo/marcador-alta.js` (marcador del alta; sin comentarios `//` en la función `alta`; después de cambiarla, correr `pruebas/minificar-marcador.sh`), `nucleo/marcador-alta.min.js` (generado), `sw.js`, `manifest.webmanifest`, `iconos/`.
 - Configuración / servicios: claves de localStorage `gocuentas_datos`, `gocuentas_marcador` (datos del marcador) y `gocuentas_inicio` (pantalla de inicio).
 - Cómo se publica: push a main → GitHub Pages (rama main, raíz).
-- Cómo se prueba: `node pruebas/nucleo.test.js` (núcleo); el marcador, con `pruebas/prueba-marcador.py` (Playwright contra una copia simulada del alta servida en accounts.google.com: listas comunes y desplegables, usuario en la dirección o no, fecha que no avanza, radios con el texto en un elemento vecino o con `role=radio`, aviso al pasar a la contraseña); interfaz con Playwright (ver GUIA-TECNICA «Entorno de Claude para probar»).
+- Cómo se prueba: `node pruebas/nucleo.test.js` (núcleo); el marcador, con `pruebas/prueba-marcador.py` (Playwright contra una copia simulada del alta servida en accounts.google.com: listas comunes y desplegables, usuario en la dirección o no, fecha que no avanza, radios con el texto en un elemento vecino o con `role=radio`, aviso al pasar a la contraseña); sugerencias y retomar alta, con `pruebas/prueba-sugerencias-retomar.py`; interfaz con Playwright (ver GUIA-TECNICA «Entorno de Claude para probar»).
 - Releases: según `ESTANDAR-VERSIONES.md` del repo home (`[major]` / `[minor]` / `[patch]` / `[skip release]` en el commit).

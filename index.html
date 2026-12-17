@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v0.0.8">
+<meta name="app-version" content="v0.0.9">
 <meta name="theme-color" content="#4f46e5">
 <meta name="description" content="Validador para crear cuentas de Google y organizador por grupos y árbol de recuperación.">
 <title>gocuentas</title>
@@ -77,7 +77,7 @@
   .medidor i{display:block;height:100%;width:0;transition:width .2s}
   .paso{font-size:13px;font-weight:700;color:var(--pri);margin:0 0 6px}
   .disp{font-size:13px;margin:8px 0 0;font-weight:600}.disp.ok{color:var(--ok)}.disp.err{color:var(--err)}
-  .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sug button{border:1px solid var(--borde);background:var(--panel);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+  .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sug button{border:1px solid var(--borde);background:var(--panel);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}.sug button.on{border-color:var(--pri);color:var(--pri);font-weight:600}.lnk{background:none;border:0;padding:0;color:var(--pri);text-decoration:underline;font:inherit;cursor:pointer}
   .alta{border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--fondo)}
   .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1c1f26;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.on{opacity:1}
@@ -200,15 +200,17 @@
       <p class="nota" style="margin:0 0 8px">Google no deja que otras apps lo consulten, así que lo confirmás vos: copiá el usuario, abrí el alta de Google, pegalo cuando te pida «elegir una dirección de Gmail» (o «Crear tu propia dirección») y volvé a marcar qué te dijo.</p>
       <div class="barra" style="margin:0">
         <button class="btn" type="button" id="copiarUsuario">Copiar usuario</button>
-        <a class="btn" id="abrirGoogle" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Abrir alta de Google ↗</a>
+        <a class="btn" id="abrirGoogle" href="https://accounts.google.com/signup" rel="noopener">Abrir alta de Google ↗</a>
+        <button class="btn" type="button" id="verSug">💡 10 sugerencias</button>
       </div>
+      <p class="nota" id="retomarNota" style="display:none;margin:8px 0 0">Volviste del alta de Google: <b>«Retomar alta de Google»</b> vuelve a esa misma alta, con la fecha de nacimiento y el género que ya cargaste; andá tocando Siguiente y en «Cómo acceder» pegá el usuario (queda copiado). <button class="lnk" type="button" id="altaCero">Empezar un alta nueva</button></p>
       <p class="nota" style="margin:8px 0 0">Atajo: en el alta de Google tocá el marcador <b>«gocuentas alta»</b> y se completan solos nombre, fecha y género, y queda cargado este usuario en «Cómo acceder». Se instala desde <b>Datos → Autocompletar alta de Google</b>.</p>
       <div class="barra" style="margin:8px 0 0">
         <button class="btn pri" type="button" id="dispLibre">Está libre ✓</button>
         <button class="btn" type="button" id="dispOcupado">Está ocupado</button>
       </div>
       <p class="disp" id="dispEstado"></p>
-      <div id="sugBloque" style="display:none"><p class="nota" style="margin:8px 0 0">Otras opciones con formato válido para probar en Google:</p><div class="sug" id="sugerencias"></div></div>
+      <div id="sugBloque" style="display:none"><p class="nota" style="margin:8px 0 0" id="sugTit">Otras opciones con formato válido para probar en Google:</p><div class="sug" id="sugerencias"></div></div>
     </div>
     <div id="restoCuenta">
     <div class="alta" id="bloqueAlta">

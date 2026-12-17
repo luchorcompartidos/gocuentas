@@ -133,6 +133,10 @@ t("sugerir usuarios", () => {
   r.forEach((u) => assert.ok(!hayError(G.validarUsuario(u)), u));
   assert.ok(!r.some((u) => G.normalizarEmail(u) === "luchoprueba@gmail.com"), "no repite el del inventario");
   assert.ok(!r.some((u) => G.normalizarEmail(u) === G.normalizarEmail("luchoprueba" + new Date().getFullYear())), "no repite ocupados");
+  const diez = G.sugerirUsuarios("juan.perez", d, [], 10);
+  assert.ok(diez.length === 10 && new Set(diez.map(G.normalizarEmail)).size === 10, JSON.stringify(diez));
+  assert.ok(diez.includes("perez.juan"), "invierte las partes");
+  assert.ok(G.sugerirUsuarios("abcdefghijklmnopqrstuvwxyz12", d, [], 10).length === 10, "usuario largo: igual da 10");
   assert.deepStrictEqual(G.sugerirUsuarios("1234", d), []);
   assert.ok(G.sugerirUsuarios("muñeca", d).every((u) => u.startsWith("muneca")));
 });

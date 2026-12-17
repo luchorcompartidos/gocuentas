@@ -170,6 +170,7 @@
   // Disponibilidad en Google: la confirma el usuario (Google no ofrece forma de consultarla).
   let usuarioLibre = "";            // email normalizado que el usuario marcó como libre
   const ocupados = new Set();       // emails normalizados que Google dijo que están tomados (en esta sesión)
+  let sugBase = "";                 // usuario a partir del cual se muestran las sugerencias ("" = cerradas)
   const esAltaNueva = () => tipo === "alta" && !editando;
   const lv = (ul, items) => { ul.innerHTML = items.map((x) => `<li class="${x.nivel}">${esc(x.mensaje)}</li>`).join(""); };
   function setTipo(t) {
@@ -242,12 +243,18 @@
     else if (!norm) { est.className = "disp"; est.textContent = "Escribí el usuario para empezar."; }
     else if (!formatoOk) { est.className = "disp err"; est.textContent = "Corregí el usuario antes de probarlo en Google."; }
     else { est.className = "disp"; est.textContent = "Pendiente: probalo en Google y marcá qué te dijo."; }
-    const mostrarSug = !!norm && ocupados.has(norm);
+    if (!sugBase && norm && ocupados.has(norm)) sugBase = usuarioActual();
+    const mostrarSug = !!sugBase;
+    $("verSug").disabled = !mostrarSug && !formatoOk;
+    $("verSug").textContent = mostrarSug ? "Ocultar sugerencias" : "💡 10 sugerencias";
     $("sugBloque").style.display = mostrarSug ? "" : "none";
     if (mostrarSug) {
-      const sug = G.sugerirUsuarios(c.email, datos, [...ocupados]);
-      $("sugerencias").innerHTML = sug.length ? sug.map((u) => `<button type="button" data-u="${esc(u)}">${esc(u)}</button>`).join("") : `<span class="nota">No encontré variantes; probá con otro nombre.</span>`;
+      const nBase = G.normalizarEmail(sugBase);
+      const sug = G.sugerirUsuarios(sugBase, datos, [...ocupados], 11).filter((u) => G.normalizarEmail(u) !== nBase).slice(0, 10);
+      $("sugTit").textContent = `Sugerencias a partir de «${sugBase}» (formato válido; probalas en Google):`;
+      $("sugerencias").innerHTML = sug.length ? sug.map((u) => `<button type="button" data-u="${esc(u)}"${G.normalizarEmail(u) === norm ? ' class="on"' : ""}>${esc(u)}</button>`).join("") : `<span class="nota">No encontré variantes; probá con otro nombre.</span>`;
     }
+    pintarRetomar();
   }
   $("dispLibre").addEventListener("click", () => {
     const c = leerForm(); if (!c.email) return;
@@ -260,6 +267,7 @@
     const c = leerForm(); if (!c.email) return;
     const norm = G.normalizarEmail(c.email);
     ocupados.add(norm); if (usuarioLibre === norm) usuarioLibre = "";
+    sugBase = usuarioActual();
     validarForm();
   });
   $("sugerencias").addEventListener("click", (e) => {
@@ -269,6 +277,9 @@
     $("cEmail").focus();
   });
 
+  // Sugerencias: se abren con el botón; si después escribís otro usuario, se recalculan con ese.
+  $("verSug").addEventListener("click", () => { sugBase = sugBase ? "" : usuarioActual(); validarForm(); });
+  $("cEmail").addEventListener("input", () => { if (sugBase) sugBase = usuarioActual(); });
   ["cEmail", "cRec", "cTel", "cDos", "cEstado", "cClave"].forEach((id) => $(id).addEventListener("input", validarForm));
 
   function abrirCuenta(id) {
@@ -291,7 +302,7 @@
     $("cEtiq").value = (c.etiquetas || []).join(", ");
     $("cNotas").value = c.notas;
     $("cClave").value = "";
-    usuarioLibre = "";
+    usuarioLibre = ""; sugBase = "";
     setTipo(editando ? "existe" : "alta");
     $("dCuenta").showModal();
     if (!editando) setTimeout(() => $("cEmail").focus(), 50);
@@ -343,8 +354,51 @@
   pintarMarcador();
   function usuarioActual() { return G.completarEmail($("cEmail").value).split("@")[0]; }
   // «Abrir alta de Google»: copia el usuario (el marcador lo lee) y lo pasa también en la dirección
-  $("abrirGoogle").addEventListener("click", () => {
+  // Retomar el alta: «Abrir alta de Google» se abre en esta misma pestaña. Si volvés con «Atrás»
+  // hasta gocuentas, el alta de Google queda «adelante» en el historial: avanzar ahí retoma esa
+  // misma alta (Google guarda fecha y género), en vez de empezar una nueva vacía.
+  const CLAVE_ALTA = "gocuentas_alta_google";
+  function altaPendiente() {
+    let a = null;
+    try { a = JSON.parse(sessionStorage.getItem(CLAVE_ALTA) || "null"); } catch (e) { a = null; }
+    if (!a || Date.now() - a.t > 3 * 3600e3) return null;
+    return a;
+  }
+  function olvidarAlta() { try { sessionStorage.removeItem(CLAVE_ALTA); } catch (e) { /* nada */ } }
+  function pintarRetomar() {
+    const a = altaPendiente();
+    const r = esAltaNueva() && !!a && !!a.volvio;
+    $("abrirGoogle").textContent = r ? "Retomar alta de Google ↗" : "Abrir alta de Google ↗";
+    $("retomarNota").style.display = r ? "" : "none";
+  }
+  $("altaCero").addEventListener("click", () => { olvidarAlta(); pintarRetomar(); aviso("Listo: «Abrir alta de Google» empieza un alta nueva."); });
+  function guardarAlta(volvio) {
+    try { sessionStorage.setItem(CLAVE_ALTA, JSON.stringify({ t: Date.now(), volvio, email: $("cEmail").value, ocupados: [...ocupados] })); } catch (err) { /* sin sessionStorage: igual abre */ }
+  }
+  /** Al volver con «Atrás» desde Google: marca el alta como retomable. Devuelve el alta o null. */
+  function marcarVuelta() {
+    const a = altaPendiente(); if (!a) return null;
+    a.volvio = true; a.t = Date.now();
+    try { sessionStorage.setItem(CLAVE_ALTA, JSON.stringify(a)); } catch (e) { /* nada */ }
+    return a;
+  }
+  let salidas = 0;
+  window.addEventListener("pagehide", () => { salidas++; });
+  window.addEventListener("pageshow", (e) => { if (e.persisted && marcarVuelta() && $("dCuenta").open) pintarRetomar(); });
+  $("abrirGoogle").addEventListener("click", (e) => {
     const u = $("copiarUsuario").disabled ? "" : usuarioActual();
+    const pend = altaPendiente();
+    if (esAltaNueva() && pend && pend.volvio) {
+      e.preventDefault();
+      guardarAlta(true);
+      if (u && navigator.clipboard) navigator.clipboard.writeText(u).catch(() => {});
+      const antes = salidas;
+      history.forward();
+      // Si no había a dónde avanzar (el navegador ya no tiene esa alta), se avisa y el botón vuelve a «Abrir».
+      setTimeout(() => { if (salidas === antes) { olvidarAlta(); pintarRetomar(); aviso("No encontré el alta anterior: tocá «Abrir alta de Google» para empezar una nueva."); } }, 1500);
+      return;
+    }
+    guardarAlta(false);
     // El usuario viaja en «continue» (Google lo conserva en todas las pantallas del alta); el marcador lo lee de ahí.
     $("abrirGoogle").href = "https://accounts.google.com/signup" + (u ? "?continue=" + encodeURIComponent("https://myaccount.google.com/?gocuentas=" + u) : "");
     if (u && navigator.clipboard) navigator.clipboard.writeText(u).catch(() => {});
@@ -440,5 +494,13 @@
   $("inicio").addEventListener("change", () => {
     try { localStorage.setItem(CLAVE_INICIO, $("inicio").value); aviso("Listo: se usa la próxima vez que abras la app."); } catch (e) { aviso("No se pudo guardar en este dispositivo."); }
   });
-  if (inicio === "nueva" && !document.body.classList.contains("embed")) abrirCuenta();
+  // Volviste con «Atrás» desde el alta de Google y el navegador recargó la página: se recupera lo que tenías.
+  const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  const vuelta = nav && nav.type === "back_forward" ? marcarVuelta() : null;
+  if (vuelta && !document.body.classList.contains("embed")) {
+    abrirCuenta();
+    $("cEmail").value = vuelta.email || "";
+    (vuelta.ocupados || []).forEach((x) => ocupados.add(x));
+    validarForm();
+  } else if (inicio === "nueva" && !document.body.classList.contains("embed")) abrirCuenta();
 })();
