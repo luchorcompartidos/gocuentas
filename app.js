@@ -345,7 +345,8 @@
   // «Abrir alta de Google»: copia el usuario (el marcador lo lee) y lo pasa también en la dirección
   $("abrirGoogle").addEventListener("click", () => {
     const u = $("copiarUsuario").disabled ? "" : usuarioActual();
-    $("abrirGoogle").href = "https://accounts.google.com/signup" + (u ? "#gocuentas=" + encodeURIComponent(u) : "");
+    // El usuario viaja en «continue» (Google lo conserva en todas las pantallas del alta); el marcador lo lee de ahí.
+    $("abrirGoogle").href = "https://accounts.google.com/signup" + (u ? "?continue=" + encodeURIComponent("https://myaccount.google.com/?gocuentas=" + u) : "");
     if (u && navigator.clipboard) navigator.clipboard.writeText(u).catch(() => {});
   });
 
