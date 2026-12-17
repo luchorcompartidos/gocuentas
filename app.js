@@ -315,6 +315,40 @@
     datos.cuentas = datos.cuentas.filter((c) => c.id !== editando.id);
     cerrarCuenta(); guardar(); aviso("Cuenta borrada del inventario.");
   });
+  // ---------- marcador «Autocompletar alta de Google» ----------
+  const CLAVE_MARCADOR = "gocuentas_marcador";
+  function cfgMarcador() {
+    let c = {};
+    try { c = JSON.parse(localStorage.getItem(CLAVE_MARCADOR) || "{}") || {}; } catch (e) { c = {}; }
+    const d = GoCuentasMarcador.DEFECTO;
+    return { nombre: c.nombre || d.nombre, apellido: c.apellido || "", fecha: c.fecha || `${d.anio}-01-01`, genero: c.genero || d.genero };
+  }
+  function pintarMarcador() {
+    const c = cfgMarcador();
+    $("mNombre").value = c.nombre; $("mApellido").value = c.apellido; $("mFecha").value = c.fecha; $("mGenero").value = c.genero;
+    const [anio, mes, dia] = c.fecha.split("-").map(Number);
+    $("mEnlace").href = GoCuentasMarcador.generar({ nombre: c.nombre, apellido: c.apellido, dia, mes, anio, genero: c.genero });
+  }
+  function guardarMarcador() {
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test($("mFecha").value) ? $("mFecha").value : "";
+    try { localStorage.setItem(CLAVE_MARCADOR, JSON.stringify({ nombre: $("mNombre").value.trim(), apellido: $("mApellido").value.trim(), fecha, genero: $("mGenero").value })); } catch (e) { /* sin almacenamiento: queda solo en pantalla */ }
+    pintarMarcador();
+  }
+  ["mNombre", "mApellido", "mFecha", "mGenero"].forEach((id) => $(id).addEventListener("change", guardarMarcador));
+  $("mEnlace").addEventListener("click", (e) => { e.preventDefault(); aviso("Arrastralo a la barra de favoritos (PC) o usá «Copiar marcador» (celular)."); });
+  $("mCopiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("mEnlace").href); aviso("Marcador copiado: pegalo como URL de un favorito llamado «gocuentas alta»."); }
+    catch (e) { aviso("No se pudo copiar el marcador."); }
+  });
+  pintarMarcador();
+  function usuarioActual() { return G.completarEmail($("cEmail").value).split("@")[0]; }
+  // «Abrir alta de Google»: copia el usuario (el marcador lo lee) y lo pasa también en la dirección
+  $("abrirGoogle").addEventListener("click", () => {
+    const u = $("copiarUsuario").disabled ? "" : usuarioActual();
+    $("abrirGoogle").href = "https://accounts.google.com/signup" + (u ? "#gocuentas=" + encodeURIComponent(u) : "");
+    if (u && navigator.clipboard) navigator.clipboard.writeText(u).catch(() => {});
+  });
+
   $("copiarUsuario").addEventListener("click", async () => {
     const u = G.completarEmail($("cEmail").value).split("@")[0];
     if (!u) return aviso("Escribí primero el usuario.");

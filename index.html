@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v0.0.2">
+<meta name="app-version" content="v0.0.3">
 <meta name="theme-color" content="#4f46e5">
 <meta name="description" content="Validador para crear cuentas de Google y organizador por grupos y árbol de recuperación.">
 <title>gocuentas</title>
@@ -144,6 +144,23 @@
       <button class="btn" id="expCSV" type="button">Descargar planilla (CSV)</button>
     </div>
     <p class="nota">El JSON es el formato común de gocuentas: sirve de copia de seguridad, para pasar los datos a otro dispositivo y para que otras apps (como Multi G-DRIVE) lean el inventario.</p>
+    <div class="titulo">Autocompletar alta de Google</div>
+    <p class="nota">Un marcador del navegador que, tocado en el alta de Google, completa nombre, fecha de nacimiento y género, toca Siguiente y te deja en «Cómo acceder» con el usuario de Gmail cargado (el que copiaste en gocuentas). Ahí lo revisás y tocás Siguiente vos: Google te dice si está libre. El resto (contraseña, teléfono, verificación) lo hacés a mano.</p>
+    <div class="fila">
+      <div class="campo"><label for="mNombre">Nombre</label><input id="mNombre" autocomplete="off" placeholder="username"></div>
+      <div class="campo"><label for="mApellido">Apellido (opcional)</label><input id="mApellido" autocomplete="off"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="mFecha">Fecha de nacimiento</label><input id="mFecha" type="date"></div>
+      <div class="campo"><label for="mGenero">Género</label>
+        <select id="mGenero"><option value="nodecir">Prefiero no decirlo</option><option value="mujer">Mujer</option><option value="hombre">Hombre</option></select></div>
+    </div>
+    <p class="nota">Google usa la fecha de nacimiento para las restricciones por edad y a veces para recuperar la cuenta.</p>
+    <div class="barra">
+      <a class="btn pri" id="mEnlace" href="#" style="text-decoration:none">gocuentas alta</a>
+      <button class="btn" id="mCopiar" type="button">Copiar marcador</button>
+    </div>
+    <p class="nota"><b>PC:</b> arrastrá el botón «gocuentas alta» a la barra de favoritos.<br><b>Celular (Chrome):</b> tocá «Copiar marcador»; guardá esta página como favorito (⋮ → ☆), editalo (⋮ → Favoritos → lápiz), poné de nombre <b>gocuentas alta</b> y en URL pegá lo copiado. Para usarlo, en la página de Google escribí «gocuentas alta» en la barra de direcciones y tocá el favorito que aparece.<br>Si cambiás estos datos, volvé a copiar o arrastrar el marcador. Si Google cambia su página y el marcador se frena, seguí a mano desde donde quedó.</p>
     <div class="titulo">Importar</div>
     <div class="barra">
       <select id="modoImp"><option value="combinar">Combinar con lo que hay</option><option value="reemplazar">Reemplazar todo</option></select>
@@ -179,6 +196,7 @@
         <button class="btn" type="button" id="copiarUsuario">Copiar usuario</button>
         <a class="btn" id="abrirGoogle" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Abrir alta de Google ↗</a>
       </div>
+      <p class="nota" style="margin:8px 0 0">Atajo: en el alta de Google tocá el marcador <b>«gocuentas alta»</b> y se completan solos nombre, fecha y género, y queda cargado este usuario en «Cómo acceder». Se instala desde <b>Datos → Autocompletar alta de Google</b>.</p>
       <div class="barra" style="margin:8px 0 0">
         <button class="btn pri" type="button" id="dispLibre">Está libre ✓</button>
         <button class="btn" type="button" id="dispOcupado">Está ocupado</button>
@@ -253,6 +271,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="nucleo/gocuentas-core.js"></script>
+<script src="nucleo/marcador-alta.js"></script>
 <script src="app.js"></script>
 
 <!-- ===== Versión (estándar caja de apps) — bloque autónomo =====

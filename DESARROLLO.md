@@ -10,7 +10,7 @@
 | URL publicada | https://luchorcompartidos.github.io/gocuentas/ |
 | Tipo | Web HTML (PWA instalable) + núcleo JS integrable |
 | Estado | Prototipo |
-| Última versión (Release) | v0.0.2 — 2026-12-15 |
+| Última versión (Release) | v0.0.3 — 2026-12-17 |
 | Se conecta con | ninguno (datos en el dispositivo; JSON para pasar datos) |
 | Dispositivos viejos (Android 5/6) | No aplica (sin APK) |
 | Guías del repo home que aplican | ESTANDAR-VERSIONES.md; GUIA-TECNICA.md: «Entorno de Claude para probar», «Web instalable (PWA)», «Fechas "hoy" en JavaScript» |
@@ -18,10 +18,10 @@
 ## 2. Etapa actual
 **Etapa 0.1 — Primera versión completa**
 - Objetivo: validador de alta de cuentas de Google, inventario, grupos con subgrupos, árbol por recuperación y por grupos, importar/exportar.
-- En curso: probarla en el celular (incluye el nuevo paso 1 de disponibilidad del usuario).
+- En curso: probarla en el celular y la PC (incluye el paso 1 de disponibilidad y el marcador «gocuentas alta»).
 
 ## 3. Pendientes (en orden: el primero es la próxima tarea)
-1. Probar en el celular (Moto g84) y en la PC: alta con validador (paso 1: usuario libre/ocupado y sugerencias; recién después contraseña y datos), grupos, árboles, exportar e importar JSON; instalarla como app — listo cuando: el usuario confirma que todo anda o pasa la lista de problemas.
+1. Probar en el celular (Moto g84) y en la PC: marcador «gocuentas alta» en el alta real de Google (instalarlo desde Datos; que complete nombre, fecha y género, y deje el usuario cargado en «Cómo acceder»); alta con validador (paso 1: usuario libre/ocupado y sugerencias; recién después contraseña y datos), grupos, árboles, exportar e importar JSON; instalarla como app — listo cuando: el usuario confirma que todo anda o pasa la lista de problemas.
 2. Sumar gocuentas a la caja de apps (mapa-apps.md y Mi Panel del repo home).
 3. Integración con Multi G-DRIVE (cuando exista): leer el JSON de gocuentas o abrir la app con `?embed=1`.
 - Ideas sin decidir: sincronizar entre dispositivos (Firebase notas-pro-2026, como Listas); completar «espacio usado» desde Drive.
@@ -29,13 +29,14 @@
 ## 4. Decisiones vigentes
 - 2026-12-15 No genera cuentas de Google automáticamente: Google lo prohíbe y pide CAPTCHA y teléfono. La app valida los datos y el alta se hace a mano en Google («Abrir alta de Google»).
 - 2026-12-15 Disponibilidad del usuario: no se puede consultar a Google desde la app (sin API pública; el chequeo del alta es interno y protegido). El alta arranca con el paso 1: formato + duplicados, copiar y abrir el alta de Google, y el usuario marca «Está libre» / «Está ocupado». Recién con «libre» se habilitan contraseña, datos y Guardar; si cambia el usuario, se vuelve a pedir. Si está ocupado, se proponen variantes válidas (`sugerirUsuarios`). Los ocupados se recuerdan solo mientras la página está abierta.
+- 2026-12-17 Autocompletar alta de Google con un marcador (bookmarklet), no con extensión: anda en PC y celular sin instalar nada. Completa nombre (de fábrica «username»), fecha (1/1/1990) y género («Prefiero no decirlo»), configurables en Datos; toca Siguiente y en «Cómo acceder» elige «Crear tu propia dirección» y precarga el usuario sin tocar Siguiente. No se puede ir directo a «Cómo acceder» ni volver atrás: Google exige ese orden; el marcador pasa las dos primeras pantallas solo. El usuario le llega por el portapapeles («Abrir alta de Google» lo copia) o, si no puede leerlo, lo pide en un cuadro; también se intenta `#gocuentas=usuario` en la dirección (Google suele borrarlo). Si Google cambia su página, el marcador se frena y se sigue a mano.
 - 2026-12-15 App propia con núcleo separado (`nucleo/gocuentas-core.js`, sin dependencias) y formato JSON común (`nucleo/FORMATO.md`) para integrarla a otras apps.
 - 2026-12-15 No guarda contraseñas: el medidor trabaja en memoria; al importar se descartan campos de contraseña.
 - 2026-12-15 Datos solo en el dispositivo (localStorage), sin backend por ahora.
 
 ## 5. Datos técnicos de esta app
-- Archivos principales: `index.html` (pantallas y estilos, bloque Versión), `app.js` (interfaz), `nucleo/gocuentas-core.js` (lógica), `sw.js`, `manifest.webmanifest`, `iconos/`.
-- Configuración / servicios: clave de localStorage `gocuentas_datos`.
+- Archivos principales: `index.html` (pantallas y estilos, bloque Versión), `app.js` (interfaz), `nucleo/gocuentas-core.js` (lógica), `nucleo/marcador-alta.js` (marcador del alta; sin comentarios `//` en la función `alta`), `sw.js`, `manifest.webmanifest`, `iconos/`.
+- Configuración / servicios: claves de localStorage `gocuentas_datos` y `gocuentas_marcador` (datos del marcador).
 - Cómo se publica: push a main → GitHub Pages (rama main, raíz).
-- Cómo se prueba: `node pruebas/nucleo.test.js` (núcleo); interfaz con Playwright (ver GUIA-TECNICA «Entorno de Claude para probar»).
+- Cómo se prueba: `node pruebas/nucleo.test.js` (núcleo); el marcador, con Playwright contra una copia simulada del alta servida en accounts.google.com (pantallas con select y con listas desplegables); interfaz con Playwright (ver GUIA-TECNICA «Entorno de Claude para probar»).
 - Releases: según `ESTANDAR-VERSIONES.md` del repo home (`[major]` / `[minor]` / `[patch]` / `[skip release]` en el commit).
