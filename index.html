@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v0.0.3">
+<meta name="app-version" content="v0.0.4">
 <meta name="theme-color" content="#4f46e5">
 <meta name="description" content="Validador para crear cuentas de Google y organizador por grupos y árbol de recuperación.">
 <title>gocuentas</title>
@@ -160,7 +160,7 @@
       <a class="btn pri" id="mEnlace" href="#" style="text-decoration:none">gocuentas alta</a>
       <button class="btn" id="mCopiar" type="button">Copiar marcador</button>
     </div>
-    <p class="nota"><b>PC:</b> arrastrá el botón «gocuentas alta» a la barra de favoritos.<br><b>Celular (Chrome):</b> tocá «Copiar marcador»; guardá esta página como favorito (⋮ → ☆), editalo (⋮ → Favoritos → lápiz), poné de nombre <b>gocuentas alta</b> y en URL pegá lo copiado. Para usarlo, en la página de Google escribí «gocuentas alta» en la barra de direcciones y tocá el favorito que aparece.<br>Si cambiás estos datos, volvé a copiar o arrastrar el marcador. Si Google cambia su página y el marcador se frena, seguí a mano desde donde quedó.</p>
+    <p class="nota"><b>PC:</b> arrastrá el botón «gocuentas alta» a la barra de favoritos.<br><b>Celular (Chrome):</b> tocá «Copiar marcador»; guardá esta página como favorito (⋮ → ☆), editalo (⋮ → Favoritos → lápiz), poné de nombre <b>gocuentas alta</b> y en URL pegá lo copiado. Fijate que la URL pegada termine en <b>;void 0</b> (si no, se cortó: volvé a copiar). Para usarlo, en la página de Google escribí «gocuentas alta» en la barra de direcciones y tocá el favorito que aparece; desde la lista de Favoritos Chrome no lo ejecuta.<br>Si cambiás estos datos, volvé a copiar o arrastrar el marcador. Si Google cambia su página y el marcador se frena, seguí a mano desde donde quedó.</p>
     <div class="titulo">Importar</div>
     <div class="barra">
       <select id="modoImp"><option value="combinar">Combinar con lo que hay</option><option value="reemplazar">Reemplazar todo</option></select>
@@ -271,6 +271,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="nucleo/gocuentas-core.js"></script>
+<script src="nucleo/marcador-alta.min.js"></script>
 <script src="nucleo/marcador-alta.js"></script>
 <script src="app.js"></script>
 

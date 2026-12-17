@@ -19,6 +19,7 @@ const SHELL = [                             // lo necesario para abrir sin conex
   "app.js",
   "nucleo/gocuentas-core.js",
   "nucleo/marcador-alta.js",
+  "nucleo/marcador-alta.min.js",
   "iconos/icono-192.png",
 ];
 // Hosts que maneja la propia app (no se interceptan)
