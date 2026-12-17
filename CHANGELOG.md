@@ -1,5 +1,6 @@
 # CHANGELOG — gocuentas
 
+- v0.0.7 — 2026-12-17 — Marcador: reconoce «Crear tu propia dirección de Gmail» cuando Google la muestra como 3.ª opción (texto vecino al radio o radios propios de Google); si no la reconoce, elige la última opción.
 - v0.0.6 — 2026-12-17 — Marcador: sin el cuadro «usuario de Gmail» (el usuario llega en la dirección que abre gocuentas; si no, botón «Pegar usuario»); toques completos en mes y género; si Google no avanza, dice qué campo revisar y sigue solo al tocar Siguiente.
 - v0.0.5 — 2026-12-17 — Marcador: en «Cómo acceder» marca siempre «Crear tu propia dirección de Gmail», aunque no haya usuario (deja el campo listo para escribir).
 - v0.0.4 — 2026-12-17 — Marcador «gocuentas alta» achicado de ~10.700 a ~4.050 caracteres (en el celular se cortaba al pegarlo en el favorito, que admite 5.000); instrucciones: revisar que termine en «;void 0» y abrirlo desde la barra de direcciones.
