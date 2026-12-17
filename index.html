@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="v0.0.7">
+<meta name="app-version" content="v0.0.8">
 <meta name="theme-color" content="#4f46e5">
 <meta name="description" content="Validador para crear cuentas de Google y organizador por grupos y árbol de recuperación.">
 <title>gocuentas</title>
@@ -144,10 +144,16 @@
       <button class="btn" id="expCSV" type="button">Descargar planilla (CSV)</button>
     </div>
     <p class="nota">El JSON es el formato común de gocuentas: sirve de copia de seguridad, para pasar los datos a otro dispositivo y para que otras apps (como Multi G-DRIVE) lean el inventario.</p>
-    <div class="titulo">Autocompletar alta de Google</div>
-    <p class="nota">Un marcador del navegador que, tocado en el alta de Google, completa nombre, fecha de nacimiento y género, toca Siguiente y te deja en «Cómo acceder» con el usuario de Gmail cargado (el que copiaste en gocuentas). Ahí lo revisás y tocás Siguiente vos: Google te dice si está libre. El resto (contraseña, teléfono, verificación) lo hacés a mano.</p>
+    <div class="titulo">Al abrir la app</div>
     <div class="fila">
-      <div class="campo"><label for="mNombre">Nombre</label><input id="mNombre" autocomplete="off" placeholder="username"></div>
+      <div class="campo"><label for="inicio">Pantalla de inicio</label>
+        <select id="inicio"><option value="nueva">+ Nueva cuenta (abierta)</option><option value="cuentas">Lista de cuentas</option></select></div>
+    </div>
+    <p class="nota">Con «+ Nueva cuenta» la app arranca con el alta abierta, lista para escribir el usuario. Se guarda en este dispositivo.</p>
+    <div class="titulo">Autocompletar alta de Google</div>
+    <p class="nota">Un marcador del navegador que, tocado en el alta de Google, completa nombre (el usuario que escribiste en gocuentas; si no hay, el de abajo), fecha de nacimiento y género, toca Siguiente y te deja en «Cómo acceder» con el usuario de Gmail cargado (el que copiaste en gocuentas). Ahí lo revisás y tocás Siguiente vos: Google te dice si está libre. Cuando Google acepta la dirección y pasa a la contraseña, el marcador te avisa que revises el Nombre del 1.er paso. El resto (contraseña, teléfono, verificación) lo hacés a mano.</p>
+    <div class="fila">
+      <div class="campo"><label for="mNombre">Nombre (si no hay usuario)</label><input id="mNombre" autocomplete="off" placeholder="username"></div>
       <div class="campo"><label for="mApellido">Apellido (opcional)</label><input id="mApellido" autocomplete="off"></div>
     </div>
     <div class="fila">

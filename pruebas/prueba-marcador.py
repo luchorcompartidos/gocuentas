@@ -23,7 +23,8 @@ const S={{}}; let intentos={1 if terco else 0};
 const pasos=[
  `<h1>Crear una cuenta</h1><input name=firstName id=firstName><input name=lastName id=lastName><button onclick="S.n=firstName.value;ir(1)">Siguiente</button>`,
  `<h1>Información básica</h1><input name=day id=day>{lista("month",meses)}<input name=year id=year>{lista("gender",gen)}<button id=sig2 onclick="S.d=day.value;S.y=year.value;S.m=(month.value||month.dataset.v);S.g=(gender.value||gender.dataset.v);if(intentos-->0){{year.setAttribute('aria-invalid','true');return}}if(S.d&&S.y&&S.m&&S.g)ir(2)">Siguiente</button>`,
- `<h1>Cómo acceder</h1>{usuario_html(radios)}<div id=ou style="display:none"><input name=Username></div><button>Siguiente</button>`];
+ `<h1>Cómo acceder</h1>{usuario_html(radios)}<div id=ou style="display:none"><input name=Username></div><button id=sig3 onclick="ir(3)">Siguiente</button>`,
+ `<h1>Crea una contraseña segura</h1><input type=password name=Passwd><button>Siguiente</button>`];
 function ir(i){{setTimeout(()=>{{app.innerHTML=pasos[i];history.pushState(null,'','/lifecycle/steps/signup/'+i+location.search)}},300)}}
 ir(0);
 </script></body></html>'''
@@ -42,4 +43,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(5000)
         st=pg.evaluate("({S, u:(document.querySelector('input[name=Username]')||{}).value, propia:!!(document.querySelector('input[value=b]:checked,[role=radio][aria-checked=true]')), h:document.querySelector('h1').textContent, cartel:[...document.body.children].pop().textContent})")
         print(f"combo={combo} terco={terco} usuario={conUsuario} radios={radios} dialogos={dialogos}", st)
+        pg.click("#sig3"); pg.wait_for_timeout(1500)
+        print("  al pasar a la contraseña:", pg.evaluate("[...document.body.children].pop().textContent"))
+        pg.evaluate("document.body.lastChild.click()"); pg.wait_for_timeout(300)
+        print("  cerrado al tocarlo:", "Revise" not in pg.evaluate("document.body.innerText"))
+        pg.evaluate('h => { location.href = h; }', href); pg.wait_for_timeout(1500)
+        print("  marcador tocado de nuevo en la contraseña:", pg.evaluate("[...document.body.children].pop().textContent")[:40])
     b.close()

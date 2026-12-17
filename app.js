@@ -431,4 +431,14 @@
     else if (vista === "grupos") renderGrupos();
   }
   render();
+
+  // ---------- pantalla de inicio (configurable en Datos) ----------
+  const CLAVE_INICIO = "gocuentas_inicio";
+  let inicio = "nueva";
+  try { inicio = localStorage.getItem(CLAVE_INICIO) || "nueva"; } catch (e) { /* sin almacenamiento: queda el de fábrica */ }
+  $("inicio").value = inicio;
+  $("inicio").addEventListener("change", () => {
+    try { localStorage.setItem(CLAVE_INICIO, $("inicio").value); aviso("Listo: se usa la próxima vez que abras la app."); } catch (e) { aviso("No se pudo guardar en este dispositivo."); }
+  });
+  if (inicio === "nueva" && !document.body.classList.contains("embed")) abrirCuenta();
 })();
